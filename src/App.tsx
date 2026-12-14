@@ -74,23 +74,29 @@ export default function App() {
     const mount = mountRef.current;
     if (!mount) return;
 
-    const scenes = createBuiltinNatureScenes(720);
-    const controller = new PortalScene3DController(mount, scenes, {
-      onPortalCountChange: (count) => setPortalCount(count),
-      onOpenSceneIdsChange: (ids) => setOpenSceneIds(ids),
-      onFirstPortalOpened: () => setHasOpenedOnce(true),
-      onNotice: (msg, ms) => showNotice(msg, ms),
-      onEquippedChange: (equipped) => setSlingRingEquipped(equipped),
-      onDestinationChange: (idx) => setSelectedDestination(idx),
-      onDestinationsUpdate: (nextList) => setDestinations(nextList),
-      onMissionsUpdate: (ms) => setMissions(ms),
-    });
-    setDestinations(controller.getDestinationOptions());
-    setIsSoftwareRendering(controller.isSoftwareRendering());
-    controllerRef.current = controller;
+    let controller: PortalScene3DController | null = null;
+    try {
+      const scenes = createBuiltinNatureScenes(720);
+      controller = new PortalScene3DController(mount, scenes, {
+        onPortalCountChange: (count) => setPortalCount(count),
+        onOpenSceneIdsChange: (ids) => setOpenSceneIds(ids),
+        onFirstPortalOpened: () => setHasOpenedOnce(true),
+        onNotice: (msg, ms) => showNotice(msg, ms),
+        onEquippedChange: (equipped) => setSlingRingEquipped(equipped),
+        onDestinationChange: (idx) => setSelectedDestination(idx),
+        onDestinationsUpdate: (nextList) => setDestinations(nextList),
+        onMissionsUpdate: (ms) => setMissions(ms),
+      });
+      setDestinations(controller.getDestinationOptions());
+      setIsSoftwareRendering(controller.isSoftwareRendering());
+      controllerRef.current = controller;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'WebGL initialization failed';
+      showNotice(`3D renderer error: ${msg}`, 8000);
+    }
 
     return () => {
-      controller.dispose();
+      controller?.dispose();
       controllerRef.current = null;
       if (noticeTimeoutRef.current !== null) {
         window.clearTimeout(noticeTimeoutRef.current);
