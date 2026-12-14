@@ -1,0 +1,6 @@
+{
+  "name": "Sling Ring Portal",
+  "description": "Draw glowing spark circles in 3D space to open portals into nature scenes, and cross them out to close.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
